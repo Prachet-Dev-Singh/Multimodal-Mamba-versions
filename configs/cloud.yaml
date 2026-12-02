@@ -1,0 +1,52 @@
+# Cloud config — Modal, Nvidia L4 (24GB) or T4 (16GB)
+data_root: /data/cityscapes    # Modal Volume mount path, see modal_app.py
+num_classes: 7
+img_height: 128
+img_width: 256
+ignore_index: 255
+num_workers: 8
+
+batch_size: 16              # drop to 8 if running on T4 instead of L4
+grad_accum_steps: 1
+epochs: 200
+lr: 0.0003
+weight_decay: 0.0001
+amp: true
+device: cuda
+seed: 42
+ckpt_dir: /ckpts             # Modal Volume mount path
+log_dir: /ckpts/logs
+log_every: 50
+val_every: 1
+grad_clip_norm: 1.0
+early_stop_patience: 15    # stop if val_mIoU doesn't improve for this many epochs (0 = disabled)
+
+ce_weight: 0.5
+dice_weight: 0.5
+
+model: mamba_unet_v3
+in_channels: 3
+
+unet_base_channels: 64
+unet_depth: 4
+
+# mamba_d_model=32 with n_cnn_stages=2 yields ~28.4M params (perfect parity with UNet's 28.9M).
+# Do NOT increase to 192 (yields ~950M params) as it will OOM the GPU due to 
+# quadratic scaling and 4-way scan instances.
+mamba_d_model: 32
+mamba_depth: 4
+mamba_d_state: 16
+mamba_expand: 2
+mamba_scan_directions: 2       # strict parity: drops params to ~35M to match UNet's 29M
+force_mamba_fallback: false    # use real mamba_ssm CUDA kernels in the cloud
+
+# v2 improvements (still available for mamba_unet_v2 runs)
+mamba_use_local_conv: true     # parallel 2D depthwise conv branch (local 2D adjacency + global SSM)
+mamba_use_snake_scan: true     # boustrophedon row ordering (row-boundary = vertical adjacency)
+mamba_n_cnn_stages: 2          # first 2 encoder stages = CNN; stages 2-3 = enhanced Mamba
+
+# v3 block type: "vsm" = VisionMambaBlock (v1/v2) | "hybrid_meta" = sequential Conv→SSM (arXiv:2503.17540v1)
+# Note: HybridMetaBlock ignores scan_directions (always bi-directional pair = 2)
+mamba_block_type: hybrid_meta
+
+use_class_weights: true

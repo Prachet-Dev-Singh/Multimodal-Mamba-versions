@@ -1,0 +1,39 @@
+# Local prototyping config — RTX 3050 Ti (4GB VRAM) / 16GB RAM laptop
+data_root: data/cityscapes
+num_classes: 7
+img_height: 128
+img_width: 256
+ignore_index: 255
+num_workers: 2
+
+batch_size: 2
+grad_accum_steps: 8        # effective batch size = 16
+epochs: 5                  # short local sanity runs; bump for real local training
+lr: 0.0003
+weight_decay: 0.0001
+amp: true
+device: cuda
+seed: 42
+ckpt_dir: checkpoints
+log_dir: outputs/logs
+log_every: 20
+val_every: 1
+grad_clip_norm: 1.0
+
+ce_weight: 0.5
+dice_weight: 0.5
+
+model: unet
+in_channels: 3
+
+unet_base_channels: 16
+unet_depth: 4
+
+mamba_d_model: 48
+mamba_depth: 4
+mamba_d_state: 16
+mamba_expand: 2
+mamba_scan_directions: 2      # keep at 2 locally; 4 roughly doubles fallback compute/params
+force_mamba_fallback: true    # never try to build/import mamba_ssm on the laptop
+
+use_class_weights: false      # flip to true (or pass --use_class_weights) to compare

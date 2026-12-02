@@ -1,0 +1,16 @@
+/data/
+/checkpoints/
+/outputs/
+wandb/
+*.pt
+*.pth
+*.npy
+*.log
+log_file.txt
+*.xlsx
+.agents/
+skills-lock.json
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

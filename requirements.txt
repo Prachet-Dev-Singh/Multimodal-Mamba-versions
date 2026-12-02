@@ -1,0 +1,17 @@
+# --- Core (works on the 4GB local laptop, CPU or CUDA, no compiled kernels) ---
+torch>=2.2.0
+torchvision>=0.17.0
+numpy>=1.24.0
+pyyaml>=6.0
+tqdm>=4.66.0
+scikit-learn>=1.3.0     # confusion matrix util for mIoU
+matplotlib>=3.7.0        # plotting comparison results in benchmark.py
+Pillow>=10.0.0
+tensorboard>=2.15.0
+
+# NOTE: mamba-ssm / causal-conv1d are intentionally NOT listed here.
+# They require a matching CUDA/nvcc toolchain and long compiles that are
+# impractical on a 4GB laptop. The Mamba-UNet code auto-falls-back to a
+# pure-PyTorch sequence mixer when mamba_ssm is not importable, so this
+# file is sufficient for full local development and debugging.
+# See requirements-cloud.txt for the cloud (Modal) install list.

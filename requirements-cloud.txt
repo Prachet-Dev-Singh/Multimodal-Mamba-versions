@@ -1,0 +1,6 @@
+# Cloud (Modal, L4/T4, real CUDA kernels) additions on top of requirements.txt
+# Install order matters: torch -> ninja/packaging -> causal-conv1d -> mamba-ssm
+ninja>=1.11.0
+packaging>=23.0
+causal-conv1d>=1.4.0
+mamba-ssm>=2.2.2
